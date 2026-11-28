@@ -4,7 +4,7 @@
     "market_date": "1405-09-07",
     "started_at": "2026-11-28T18:00:00+03:30",
     "created_at": "2026-11-28T19:37:02.845637+03:30",
-    "status": "fetching",
+    "status": "pending_excel",
     "stage_attempts": [
       1,
       0,
@@ -19,11 +19,12 @@
       "at": "2026-11-28T19:37:02.845637+03:30",
       "stage": "18:00",
       "stage_attempt": 1,
-      "result": "request_started",
-      "http_status": null
+      "result": "valid_json_archived",
+      "http_status": 200
     },
-    "report_path": null,
-    "manual_current_day": true
+    "report_path": "archive/index-1405-09-07.json",
+    "manual_current_day": true,
+    "report_validated_at": "2026-11-28T19:37:09.744350+03:30"
   },
   "last_completed_at": "2026-11-25T22:09:50.730942+03:30",
   "last_cycle": {
