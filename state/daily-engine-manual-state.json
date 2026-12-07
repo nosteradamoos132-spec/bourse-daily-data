@@ -1,6 +1,23 @@
 {
   "schema_version": 1,
-  "active_cycle": null,
+  "active_cycle": {
+    "market_date": "1405-09-16",
+    "started_at": "2026-12-07T18:00:00+03:30",
+    "created_at": "2026-12-07T19:28:25.476798+03:30",
+    "status": "fetching",
+    "stage_attempts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "last_request_at": null,
+    "last_attempt": null,
+    "report_path": null,
+    "manual_current_day": true
+  },
   "last_completed_at": "2026-12-06T19:44:28.285002+03:30",
   "last_cycle": {
     "market_date": "1405-09-15",
