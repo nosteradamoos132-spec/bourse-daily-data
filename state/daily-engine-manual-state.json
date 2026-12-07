@@ -24,7 +24,9 @@
     },
     "report_path": "archive/index-1405-09-16.json",
     "manual_current_day": true,
-    "report_validated_at": "2026-12-07T19:28:32.137923+03:30"
+    "report_validated_at": "2026-12-07T19:28:32.137923+03:30",
+    "last_excel_verified_at": "2026-12-07T19:28:33.959922+03:30",
+    "last_excel_error": null
   },
   "last_completed_at": "2026-12-06T19:44:28.285002+03:30",
   "last_cycle": {
