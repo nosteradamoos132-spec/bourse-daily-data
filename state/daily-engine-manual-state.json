@@ -8,13 +8,20 @@
     "stage_attempts": [
       0,
       0,
-      0,
+      1,
       0,
       0,
       0
     ],
-    "last_request_at": null,
-    "last_attempt": null,
+    "last_request_at": "2026-12-10T01:55:59.108810+03:30",
+    "last_attempt": {
+      "id": "1405-09-18-stage-3-attempt-1",
+      "at": "2026-12-10T01:55:59.108810+03:30",
+      "stage": "23:30",
+      "stage_attempt": 1,
+      "result": "request_started",
+      "http_status": null
+    },
     "report_path": null
   },
   "last_completed_at": "2026-12-08T19:25:01.595412+03:30",
@@ -35,14 +42,14 @@
     "workbook_path": "archive/داده‌های روزانه بازار.xlsx"
   },
   "daily_usage": {
-    "2026-11-28": 1,
     "2026-11-30": 1,
     "2026-12-01": 1,
     "2026-12-03": 1,
     "2026-12-05": 1,
     "2026-12-06": 1,
     "2026-12-07": 1,
-    "2026-12-08": 1
+    "2026-12-08": 1,
+    "2026-12-10": 1
   },
   "last_manual_trigger_id": "manual-20261210-0155-02"
 }
