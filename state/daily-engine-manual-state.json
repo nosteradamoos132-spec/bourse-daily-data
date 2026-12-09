@@ -23,7 +23,9 @@
       "http_status": 200
     },
     "report_path": "archive/index-1405-09-18.json",
-    "report_validated_at": "2026-12-10T01:56:07.229678+03:30"
+    "report_validated_at": "2026-12-10T01:56:07.229678+03:30",
+    "last_excel_verified_at": "2026-12-10T01:56:09.147936+03:30",
+    "last_excel_error": null
   },
   "last_completed_at": "2026-12-08T19:25:01.595412+03:30",
   "last_cycle": {
