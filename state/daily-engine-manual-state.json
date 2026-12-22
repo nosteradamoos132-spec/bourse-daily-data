@@ -15,12 +15,10 @@
     ],
     "last_request_at": "2026-12-22T19:20:02.664929+03:30",
     "last_attempt": {
-      "id": "1405-10-01-stage-1-attempt-1",
-      "at": "2026-12-22T19:20:02.664929+03:30",
-      "stage": "18:00",
-      "stage_attempt": 1,
-      "result": "request_started",
-      "http_status": null
+      "at": "2026-12-22T19:20:08.707558+03:30",
+      "result": "failed_or_invalid",
+      "detail": "invalid or premature report time: '07:10:51'",
+      "http_status": 200
     },
     "report_path": null,
     "manual_current_day": true
