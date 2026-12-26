@@ -274,6 +274,31 @@ class TehranScheduleTests(unittest.TestCase):
         self.assertFalse(valid)
         self.assertIn("report date", reason)
 
+    def test_valid_report_accepts_well_formed_0710_time(self):
+        report = self.sample_report()
+        report["time"] = "07:10:51"
+        valid, reason = engine.valid_report(report, "1405-09-01")
+        self.assertTrue(valid, reason)
+
+    def test_load_records_accepts_well_formed_0710_time(self):
+        report = self.sample_report()
+        report["time"] = "07:10:51"
+        with tempfile.TemporaryDirectory() as temp_dir:
+            archive_dir = Path(temp_dir) / "archive"
+            archive_dir.mkdir()
+            (archive_dir / "index-1405-09-01.json").write_text(
+                json.dumps(report, ensure_ascii=False), encoding="utf-8"
+            )
+            previous_dir = os.getcwd()
+            try:
+                os.chdir(temp_dir)
+                records = engine.load_records()
+            finally:
+                os.chdir(previous_dir)
+
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["date"], "1405-09-01")
+
     def test_identical_report_fingerprint_is_detected(self):
         first = self.sample_report()
         second = dict(reversed(list(first.items())))
@@ -500,6 +525,35 @@ class ManualCurrentDayStartTests(unittest.TestCase):
             minute,
             tzinfo=engine.TEHRAN,
         )
+
+    def test_stale_active_cycle_can_be_superseded_without_losing_history(self):
+        now = self.dt(date(2026, 11, 23), 18, 19)
+        previous_attempt = {
+            "id": "1405-10-01-stage-1-attempt-1",
+            "result": "failed_or_invalid",
+        }
+        state = {
+            "active_cycle": {
+                "market_date": "1405-10-01",
+                "started_at": self.dt(date(2026, 11, 22), 18).isoformat(),
+                "status": "fetching",
+                "stage_attempts": [1, 0, 0, 0, 0, 0],
+                "last_attempt": previous_attempt,
+                "report_path": None,
+            },
+            "last_cycle": None,
+        }
+        with patch.object(engine, "persist_state") as persist:
+            engine.close_superseded_cycle(
+                state, now, "Explicit request for a newer market date."
+            )
+
+        self.assertIsNone(state["active_cycle"])
+        self.assertEqual(state["last_cycle"]["market_date"], "1405-10-01")
+        self.assertEqual(state["last_cycle"]["status"], "superseded")
+        self.assertEqual(state["last_cycle"]["stage_attempts"], [1, 0, 0, 0, 0, 0])
+        self.assertEqual(state["last_cycle"]["last_attempt"], previous_attempt)
+        persist.assert_called_once()
 
     def test_manual_current_day_cycle_starts_after_market_close(self):
         today = date(2026, 11, 23)
