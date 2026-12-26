@@ -432,8 +432,8 @@ def load_records():
                 problems.append(f"invalid {key}={v!r}")
 
         report_time = obj.get("time")
-        if not isinstance(report_time, str) or not re.fullmatch(r"\d{2}:\d{2}:\d{2}", report_time) or report_time < "17:00:00":
-            problems.append(f"report time is too early or invalid: {report_time!r}")
+        if not isinstance(report_time, str) or not re.fullmatch(r"\d{2}:\d{2}:\d{2}", report_time):
+            problems.append(f"invalid report time format: {report_time!r}")
 
         for key in ("mv", "tno", "tval", "tvol"):
             v = obj.get(key)
@@ -812,9 +812,8 @@ def valid_report(data, expected_date):
     if (
         not isinstance(report_time, str)
         or not re.fullmatch(r"\d{2}:\d{2}:\d{2}", report_time)
-        or report_time < "17:00:00"
     ):
-        return False, f"invalid or premature report time: {report_time!r}"
+        return False, f"invalid report time format: {report_time!r}"
 
     required_numeric = (
         "index",
@@ -1011,6 +1010,37 @@ def close_failed_cycle(state, now, reason):
     }
     state["active_cycle"] = None
     persist_state(state, f"Close failed BRSAPI cycle {cycle.get('market_date')}")
+
+def close_superseded_cycle(state, now, reason):
+    """Close an older stranded cycle when an explicit newer manual cycle is requested."""
+    cycle = state.get("active_cycle")
+    if not cycle:
+        return
+
+    cycle["status"] = "superseded"
+    cycle["closed_at"] = now.isoformat()
+    cycle["superseded_reason"] = reason
+    state["last_cycle"] = {
+        "market_date": cycle.get("market_date"),
+        "status": "superseded",
+        "started_at": cycle.get("started_at"),
+        "closed_at": cycle.get("closed_at"),
+        "stage_attempts": cycle.get("stage_attempts", [0] * 6),
+        "last_attempt": cycle.get("last_attempt"),
+        "report_path": cycle.get("report_path"),
+        "superseded_reason": reason,
+    }
+    state["active_cycle"] = None
+    persist_state(
+        state,
+        f"Close superseded BRSAPI cycle {cycle.get('market_date')}",
+    )
+    print(
+        f"STALE CYCLE CLOSED: {cycle.get('market_date')} was superseded by "
+        "an explicit manual request for a newer market date. No API request "
+        "was sent while closing the stale cycle."
+    )
+
 
 def close_duplicate_cycle(state, now, reason):
     """End this trading-day cycle immediately without storing a new report."""
@@ -1824,11 +1854,21 @@ def main():
         if manual_action == "start_current_cycle":
             today_market_date = jalali_date_for(now)
             if cycle:
-                if (
-                    cycle.get("market_date") != today_market_date
-                    or cycle.get("status") not in {"fetching", "pending_excel"}
-                ):
-                    print("MANUAL START BLOCKED: another manual cycle is already active or today's manual cycle is closed.")
+                active_market_date = cycle.get("market_date")
+                if isinstance(active_market_date, str) and active_market_date < today_market_date:
+                    close_superseded_cycle(
+                        state,
+                        now,
+                        f"Explicit manual start requested for {today_market_date}; "
+                        f"stale active cycle {active_market_date} is closed without retry.",
+                    )
+                    cycle = None
+                elif active_market_date != today_market_date:
+                    print("MANUAL START BLOCKED: active cycle has an invalid or future market date.")
+                    return 1
+            if cycle:
+                if cycle.get("status") not in {"fetching", "pending_excel"}:
+                    print("MANUAL START BLOCKED: today's manual cycle is already closed.")
                     return 1
                 if cycle.get("status") == "pending_excel":
                     cycle["status"] = "fetching"
