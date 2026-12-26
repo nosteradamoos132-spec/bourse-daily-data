@@ -1070,6 +1070,46 @@ def close_duplicate_cycle(state, now, reason):
         "No new JSON or Excel row was registered; no further API attempts will occur."
     )
 
+def close_no_report_cycle(state, now, detail, http_status=None):
+    """Close the current day's cycle when no fresh valid BRSAPI report is returned."""
+    cycle = state.get("active_cycle")
+    if not cycle:
+        return
+
+    cycle["status"] = "no_report"
+    cycle["closed_at"] = now.isoformat()
+    cycle["no_report_reason"] = str(detail)[:500]
+    cycle["last_attempt"] = {
+        **(cycle.get("last_attempt") or {}),
+        "at": now.isoformat(),
+        "result": "no_fresh_report",
+        "detail": str(detail)[:500],
+        "http_status": http_status,
+    }
+    state["last_cycle"] = {
+        "market_date": cycle.get("market_date"),
+        "status": "no_report",
+        "started_at": cycle.get("started_at"),
+        "closed_at": cycle.get("closed_at"),
+        "stage_attempts": cycle.get("stage_attempts", [0] * 6),
+        "last_attempt": cycle.get("last_attempt"),
+        "report_path": None,
+        "no_report_reason": str(detail)[:500],
+        "new_report_registered": False,
+    }
+    state["active_cycle"] = None
+    persist_state(
+        state,
+        f"Close BRSAPI cycle without fresh report {cycle.get('market_date')}",
+    )
+    print(
+        f"NO FRESH REPORT: {cycle.get('market_date')}; HTTP={http_status}; "
+        f"{detail}. Cycle closed immediately. No JSON or Excel row was "
+        "registered, and no further BRSAPI attempts will occur. This does "
+        "not by itself prove a market holiday; the source may also be unavailable."
+    )
+
+
 def record_failure(state, cycle, now, result, detail, http_status=None):
     cycle["last_attempt"] = {
         "at": now.isoformat(),
@@ -1507,17 +1547,11 @@ def attempt_api_once(state, now, stage_index):
         return False
 
     if data is None:
-        record_failure(
+        close_no_report_cycle(
             state,
-            cycle,
             tehran_now(),
-            "failed_or_invalid",
             detail,
             http_status,
-        )
-        print(
-            f"BRSAPI attempt failed: HTTP={http_status}; {detail}. "
-            "The next scheduled attempt follows the 30-minute rule."
         )
         return False
 
