@@ -445,7 +445,7 @@ class TehranScheduleTests(unittest.TestCase):
         self.assertEqual(state["last_cycle"]["last_attempt"]["result"], "no_fresh_report")
         self.assertFalse(state["last_cycle"]["new_report_registered"])
         request.assert_called_once_with("1405-09-01")
-        persist.assert_called_once()
+        self.assertEqual(persist.call_count, 2)
 
     def test_duplicate_response_closes_cycle_without_registration(self):
         now = self.dt(date(2026, 11, 22), 18, 0)
