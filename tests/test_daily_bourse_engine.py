@@ -412,7 +412,7 @@ class TehranScheduleTests(unittest.TestCase):
         self.assertTrue(started)
         self.assertEqual(state["active_cycle"]["market_date"], "1405-09-02")
 
-    def test_failed_api_attempt_returns_failure_status(self):
+    def test_missing_fresh_report_closes_cycle_without_retry(self):
         now = self.dt(date(2026, 11, 22), 18, 0)
         cycle = {
             "market_date": "1405-09-01",
@@ -429,18 +429,23 @@ class TehranScheduleTests(unittest.TestCase):
             "daily_usage": {},
         }
         with patch.dict(os.environ, {"BRSAPI_KEY": "test-key"}):
-            with patch.object(engine, "persist_state"):
+            with patch.object(engine, "persist_state") as persist:
                 with patch.object(engine, "tehran_now", return_value=now):
                     with patch.object(
                         engine,
                         "request_brsapi",
                         return_value=(None, None, 503, "temporary API failure"),
-                    ):
+                    ) as request:
                         result = engine.attempt_api_once(state, now, 0)
 
         self.assertIs(result, False)
         self.assertEqual(cycle["stage_attempts"][0], 1)
-        self.assertEqual(cycle["last_attempt"]["result"], "failed_or_invalid")
+        self.assertIsNone(state["active_cycle"])
+        self.assertEqual(state["last_cycle"]["status"], "no_report")
+        self.assertEqual(state["last_cycle"]["last_attempt"]["result"], "no_fresh_report")
+        self.assertFalse(state["last_cycle"]["new_report_registered"])
+        request.assert_called_once_with("1405-09-01")
+        persist.assert_called_once()
 
     def test_duplicate_response_closes_cycle_without_registration(self):
         now = self.dt(date(2026, 11, 22), 18, 0)
