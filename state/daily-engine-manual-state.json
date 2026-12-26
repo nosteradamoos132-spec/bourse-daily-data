@@ -1,39 +1,12 @@
 {
   "schema_version": 1,
-  "active_cycle": {
-    "market_date": "1405-10-05",
-    "started_at": "2026-12-26T18:00:00+03:30",
-    "created_at": "2026-12-26T20:29:11.410133+03:30",
-    "status": "pending_excel",
-    "stage_attempts": [
-      1,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    "last_request_at": "2026-12-26T20:29:11.410133+03:30",
-    "last_attempt": {
-      "id": "1405-10-05-stage-1-attempt-1",
-      "at": "2026-12-26T20:29:11.410133+03:30",
-      "stage": "18:00",
-      "stage_attempt": 1,
-      "result": "valid_json_archived",
-      "http_status": 200
-    },
-    "report_path": "archive/index-1405-10-05.json",
-    "manual_current_day": true,
-    "report_validated_at": "2026-12-26T20:29:19.698285+03:30",
-    "last_excel_verified_at": "2026-12-26T20:29:21.557866+03:30",
-    "last_excel_error": null
-  },
-  "last_completed_at": "2026-12-21T19:42:00.395814+03:30",
+  "active_cycle": null,
+  "last_completed_at": "2026-12-26T20:29:23.306343+03:30",
   "last_cycle": {
-    "market_date": "1405-10-01",
-    "status": "superseded",
-    "started_at": "2026-12-22T18:00:00+03:30",
-    "closed_at": "2026-12-26T20:29:11.410133+03:30",
+    "market_date": "1405-10-05",
+    "status": "completed",
+    "started_at": "2026-12-26T18:00:00+03:30",
+    "completed_at": "2026-12-26T20:29:23.306343+03:30",
     "stage_attempts": [
       1,
       0,
@@ -42,14 +15,8 @@
       0,
       0
     ],
-    "last_attempt": {
-      "at": "2026-12-22T19:20:08.707558+03:30",
-      "result": "failed_or_invalid",
-      "detail": "invalid or premature report time: '07:10:51'",
-      "http_status": 200
-    },
-    "report_path": null,
-    "superseded_reason": "Explicit manual start requested for 1405-10-05; stale active cycle 1405-10-01 is closed without retry."
+    "report_path": "archive/index-1405-10-05.json",
+    "workbook_path": "archive/داده‌های روزانه بازار.xlsx"
   },
   "daily_usage": {
     "2026-12-16": 1,
